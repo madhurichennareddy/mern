@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MERN Blog Platform</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #1a202c;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .app-container {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .blog-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .blog-tagline {
+      font-size: 14px;
+      color: #718096;
+      margin: 4px 0 0 0;
+      font-style: italic;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      background: #f7fafc;
+      border-radius: 24px;
+      font-size: 14px;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .btn:focus {
+      outline: 3px solid #667eea;
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+
+    .btn-secondary:hover {
+      background: #f7fafc;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    /* Auth View */
+    .auth-container {
+      max-width: 450px;
+      margin: 60px auto;
+      background: white;
+      border-radius: 20px;
+      padding: 48px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .auth-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .auth-subtitle {
+      text-align: center;
+      color: #718096;
+      margin: 0 0 32px 0;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #2d3748;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      transition: all 0.3s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      resize: vertical;
+      min-height: 150px;
+      line-height: 1.6;
+    }
+
+    .form-textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .auth-switch {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 14px;
+      color: #718096;
+    }
+
+    .auth-link {
+      color: #667eea;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .auth-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Blog List View */
+    .view-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .view-title {
+      font-size: 36px;
+      font-weight: 800;
+      margin: 0;
+      color: white;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .post-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .post-card:focus {
+      outline: 3px solid #667eea;
+      outline-offset: 2px;
+    }
+
+    .post-card-header {
+      padding: 24px;
+      flex: 1;
+    }
+
+    .post-category {
+      display: inline-block;
+      padding: 6px 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .post-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      line-height: 1.3;
+      color: #1a202c;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .post-excerpt {
+      font-size: 15px;
+      color: #4a5568;
+      line-height: 1.6;
+      margin: 0 0 16px 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      background: #edf2f7;
+      color: #4a5568;
+      font-size: 12px;
+      border-radius: 4px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .post-card-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f7fafc;
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: #718096;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .post-author {
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-size: 16px;
+    }
+
+    .icon-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .icon-btn:focus {
+      outline: 2px solid #667eea;
+      outline-offset: 2px;
+    }
+
+    .icon-btn.delete:hover {
+      background: #fed7d7;
+      color: #e53e3e;
+    }
+
+    /* Post Detail View */
+    .post-detail {
+      background: white;
+      border-radius: 20px;
+      padding: 48px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .post-detail-header {
+      margin-bottom: 32px;
+    }
+
+    .post-detail-title {
+      font-size: 42px;
+      font-weight: 800;
+      margin: 0 0 16px 0;
+      line-height: 1.2;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .post-detail-meta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 16px 0;
+      border-bottom: 2px solid #e2e8f0;
+      flex-wrap: wrap;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .post-detail-content {
+      font-size: 18px;
+      line-height: 1.8;
+      color: #2d3748;
+      margin: 32px 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .post-detail-actions {
+      display: flex;
+      gap: 12px;
+      padding-top: 32px;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    .like-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      background: #f7fafc;
+      border-radius: 24px;
+    }
+
+    .like-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: white;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-size: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .like-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .like-btn:focus {
+      outline: 2px solid #667eea;
+      outline-offset: 2px;
+    }
+
+    .like-btn.liked {
+      background: #fed7d7;
+    }
+
+    .like-count {
+      font-size: 16px;
+      font-weight: 600;
+      color: #4a5568;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* Create/Edit Post View */
+    .post-form {
+      background: white;
+      border-radius: 20px;
+      padding: 48px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 12px;
+      color: #718096;
+      margin-top: 4px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .empty-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #2d3748;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .empty-text {
+      font-size: 16px;
+      color: #718096;
+      margin: 0 0 24px 0;
+    }
+
+    /* Notification */
+    .notification {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      font-weight: 600;
+      z-index: 10000;
+      max-width: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      animation: slideIn 0.3s ease;
+    }
+
+    .notification.success {
+      background: #48bb78;
+      color: white;
+    }
+
+    .notification.error {
+      background: #e53e3e;
+      color: white;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Loading */
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #ffffff;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 16px 20px;
+      }
+
+      .blog-title {
+        font-size: 24px;
+      }
+
+      .main-content {
+        padding: 24px 16px;
+      }
+
+      .auth-container,
+      .post-detail,
+      .post-form {
+        padding: 32px 24px;
+      }
+
+      .post-detail-title {
+        font-size: 32px;
+      }
+
+      .posts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .view-title {
+        font-size: 28px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <header class="header" role="banner">
+    <div class="header-brand">
+     <h1 class="blog-title" id="blog-title">✍️ MERN Blog Platform</h1>
+     <p class="blog-tagline" id="blog-tagline">Share Your Stories, Connect With Readers</p>
+    </div>
+    <div class="header-actions" id="header-actions"><!-- Will be populated by JavaScript -->
+    </div>
+   </header>
+   <main class="main-content" role="main" id="main-content"><!-- Content will be dynamically rendered -->
+   </main>
+  </div>
+  <script>
+    const defaultConfig = {
+      blog_title: "✍️ MERN Blog Platform",
+      blog_tagline: "Share Your Stories, Connect With Readers",
+      create_post_button: "✨ Create New Post",
+      save_post_button: "💾 Publish Post",
+      background_gradient_start: "#667eea",
+      background_gradient_end: "#764ba2",
+      card_background: "#ffffff",
+      text_color: "#1a202c",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#e53e3e",
+      font_family: "'Georgia', 'Times New Roman', serif",
+      font_size: 16
+    };
+
+    // App State
+    let currentUser = null;
+    let currentView = 'auth';
+    let posts = [];
+    let selectedPost = null;
+    let editingPost = null;
+    let isUpdating = false;
+    let userLikes = {};
+
+    // Data Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        posts = data || [];
+        if (currentView === 'list') {
+          renderPostList();
+        } else if (currentView === 'detail' && selectedPost) {
+          const updatedPost = posts.find(p => p.__backendId === selectedPost.__backendId);
+          if (updatedPost) {
+            selectedPost = updatedPost;
+            renderPostDetail(selectedPost);
+          }
+        }
+      }
+    };
+
+    // Initialize
+    async function init() {
+      renderView();
+
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error("Failed to initialize data SDK");
+        return;
+      }
+
+      await window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          document.getElementById('blog-title').textContent = config.blog_title || defaultConfig.blog_title;
+          document.getElementById('blog-tagline').textContent = config.blog_tagline || defaultConfig.blog_tagline;
+
+          const customFont = config.font_family || defaultConfig.font_family;
+          const baseFontStack = "'Georgia', 'Times New Roman', serif";
+          document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+          const baseSize = config.font_size || defaultConfig.font_size;
+          document.querySelector('.blog-title').style.fontSize = `${baseSize * 2}px`;
+
+          const gradientStart = config.background_gradient_start || defaultConfig.background_gradient_start;
+          const gradientEnd = config.background_gradient_end || defaultConfig.background_gradient_end;
+          document.body.style.background = `linear-gradient(135deg, ${gradientStart} 0%, ${gradientEnd} 100%)`;
+
+          document.body.style.color = config.text_color || defaultConfig.text_color;
+
+          document.querySelectorAll('.btn-primary').forEach(el => {
+            el.style.background = `linear-gradient(135deg, ${config.primary_action_color || defaultConfig.primary_action_color} 0%, ${gradientEnd} 100%)`;
+          });
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_gradient_start || defaultConfig.background_gradient_start,
+              set: (value) => {
+                window.elementSdk.config.background_gradient_start = value;
+                window.elementSdk.setConfig({ background_gradient_start: value });
+              }
+            },
+            {
+              get: () => config.card_background || defaultConfig.card_background,
+              set: (value) => {
+                window.elementSdk.config.card_background = value;
+                window.elementSdk.setConfig({ card_background: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                window.elementSdk.config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                window.elementSdk.config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                window.elementSdk.config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              window.elementSdk.config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              window.elementSdk.config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["blog_title", config.blog_title || defaultConfig.blog_title],
+          ["blog_tagline", config.blog_tagline || defaultConfig.blog_tagline],
+          ["create_post_button", config.create_post_button || defaultConfig.create_post_button],
+          ["save_post_button", config.save_post_button || defaultConfig.save_post_button]
+        ])
+      });
+    }
+
+    // Render Functions
+    function renderView() {
+      if (!currentUser) {
+        renderAuth();
+      } else if (currentView === 'list') {
+        renderPostList();
+      } else if (currentView === 'detail') {
+        renderPostDetail(selectedPost);
+      } else if (currentView === 'create' || currentView === 'edit') {
+        renderPostForm();
+      }
+      renderHeader();
+    }
+
+    function renderHeader() {
+      const headerActions = document.getElementById('header-actions');
+      
+      if (!currentUser) {
+        headerActions.innerHTML = '';
+        return;
+      }
+
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+
+      headerActions.innerHTML = `
+        <div class="user-info">
+          <div class="user-avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+          <span>${currentUser.name}</span>
+        </div>
+        <button class="btn btn-secondary" onclick="logout()" aria-label="Logout">
+          Logout
+        </button>
+      `;
+    }
+
+    function renderAuth() {
+      const mainContent = document.getElementById('main-content');
+      
+      mainContent.innerHTML = `
+        <div class="auth-container">
+          <h2 class="auth-title">Welcome to MERN Blog</h2>
+          <p class="auth-subtitle">Sign in to start writing amazing content</p>
+          
+          <form id="auth-form" onsubmit="handleAuth(event)">
+            <div class="form-group">
+              <label class="form-label" for="auth-name">Full Name</label>
+              <input 
+                type="text" 
+                id="auth-name" 
+                class="form-input" 
+                placeholder="John Doe"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="auth-email">Email Address</label>
+              <input 
+                type="email" 
+                id="auth-email" 
+                class="form-input" 
+                placeholder="john@example.com"
+                required
+              >
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              Continue to Blog
+            </button>
+          </form>
+
+          <p class="auth-switch" style="margin-top: 24px; font-size: 13px; opacity: 0.7;">
+            🔒 Your information is stored securely in your Canva Sheet
+          </p>
+        </div>
+      `;
+    }
+
+    function renderPostList() {
+      const mainContent = document.getElementById('main-content');
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+
+      if (posts.length === 0) {
+        mainContent.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">📝</div>
+            <h2 class="empty-title">No Posts Yet</h2>
+            <p class="empty-text">Be the first to share your story with the world!</p>
+            <button class="btn btn-primary" onclick="navigateToCreate()">
+              ${config.create_post_button || defaultConfig.create_post_button}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const sortedPosts = [...posts].sort((a, b) => 
+        new Date(b.created_at) - new Date(a.created_at)
+      );
+
+      mainContent.innerHTML = `
+        <div class="view-header">
+          <h2 class="view-title">Latest Posts</h2>
+          <button class="btn btn-primary" onclick="navigateToCreate()">
+            ${config.create_post_button || defaultConfig.create_post_button}
+          </button>
+        </div>
+
+        <div class="posts-grid">
+          ${sortedPosts.map(post => {
+            const isAuthor = currentUser && post.author_email === currentUser.email;
+            const tags = post.tags ? post.tags.split(',').map(t => t.trim()) : [];
+            
+            return `
+              <article class="post-card" 
+                       onclick="viewPost('${post.__backendId}')"
+                       onkeypress="if(event.key==='Enter') viewPost('${post.__backendId}')"
+                       tabindex="0"
+                       role="button"
+                       aria-label="Read post: ${post.title}">
+                <div class="post-card-header">
+                  <span class="post-category">${post.category || 'General'}</span>
+                  <h3 class="post-title">${post.title}</h3>
+                  <p class="post-excerpt">${post.content.substring(0, 150)}...</p>
+                  ${tags.length > 0 ? `
+                    <div class="post-tags">
+                      ${tags.slice(0, 3).map(tag => `<span class="tag">#${tag}</span>`).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+                <div class="post-card-footer">
+                  <div class="post-meta">
+                    <span class="post-author">${post.author}</span>
+                    <span>•</span>
+                    <span>${post.read_time || 5} min read</span>
+                    <span>•</span>
+                    <span>❤️ ${post.likes || 0}</span>
+                  </div>
+                  ${isAuthor ? `
+                    <div class="post-actions" onclick="event.stopPropagation()">
+                      <button class="icon-btn" onclick="editPost('${post.__backendId}')" aria-label="Edit post">✏️</button>
+                      <button class="icon-btn delete" onclick="deletePost('${post.__backendId}')" aria-label="Delete post">🗑️</button>
+                    </div>
+                  ` : ''}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderPostDetail(post) {
+      if (!post) return;
+
+      const mainContent = document.getElementById('main-content');
+      const isAuthor = currentUser && post.author_email === currentUser.email;
+      const tags = post.tags ? post.tags.split(',').map(t => t.trim()) : [];
+      const likeKey = `${currentUser.email}_${post.__backendId}`;
+      const hasLiked = userLikes[likeKey] || false;
+
+      mainContent.innerHTML = `
+        <div class="post-detail">
+          <div class="post-detail-header">
+            <span class="post-category">${post.category || 'General'}</span>
+            <h1 class="post-detail-title">${post.title}</h1>
+            <div class="post-detail-meta">
+              <span class="post-author">By ${post.author}</span>
+              <span>•</span>
+              <span>${new Date(post.created_at).toLocaleDateString('en-US', { 
+                month: 'long', 
+                day: 'numeric', 
+                year: 'numeric' 
+              })}</span>
+              <span>•</span>
+              <span>${post.read_time || 5} min read</span>
+            </div>
+            ${tags.length > 0 ? `
+              <div class="post-tags" style="margin-top: 16px;">
+                ${tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="post-detail-content">${post.content}</div>
+
+          <div class="post-detail-actions">
+            <div class="like-section">
+              <button class="like-btn ${hasLiked ? 'liked' : ''}" 
+                      onclick="toggleLike('${post.__backendId}')"
+                      aria-label="${hasLiked ? 'Unlike post' : 'Like post'}">
+                ${hasLiked ? '❤️' : '🤍'}
+              </button>
+              <span class="like-count">${post.likes || 0} likes</span>
+            </div>
+            <button class="btn btn-secondary" onclick="navigateToList()" style="margin-left: auto;">
+              ← Back to Posts
+            </button>
+            ${isAuthor ? `
+              <button class="btn btn-primary" onclick="editPost('${post.__backendId}')">
+                ✏️ Edit Post
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPostForm() {
+      const mainContent = document.getElementById('main-content');
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      const isEditing = currentView === 'edit' && editingPost;
+
+      mainContent.innerHTML = `
+        <div class="post-form">
+          <h2 class="auth-title">${isEditing ? 'Edit Your Post' : 'Create New Post'}</h2>
+          <p class="auth-subtitle">${isEditing ? 'Update your content' : 'Share your thoughts with the world'}</p>
+
+          <form id="post-form" onsubmit="handlePostSubmit(event)">
+            <div class="form-group">
+              <label class="form-label" for="post-title">Post Title *</label>
+              <input 
+                type="text" 
+                id="post-title" 
+                class="form-input" 
+                placeholder="Enter an engaging title..."
+                value="${isEditing ? editingPost.title : ''}"
+                required
+              >
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="post-category">Category</label>
+                <input 
+                  type="text" 
+                  id="post-category" 
+                  class="form-input" 
+                  placeholder="Technology"
+                  value="${isEditing ? editingPost.category : ''}"
+                >
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="post-tags">Tags (comma-separated)</label>
+                <input 
+                  type="text" 
+                  id="post-tags" 
+                  class="form-input" 
+                  placeholder="react, nodejs, tutorial"
+                  value="${isEditing ? editingPost.tags : ''}"
+                >
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="post-content">Content *</label>
+              <textarea 
+                id="post-content" 
+                class="form-textarea" 
+                placeholder="Write your post content here. Share your knowledge, experiences, and insights..."
+                style="min-height: 300px;"
+                required
+              >${isEditing ? editingPost.content : ''}</textarea>
+              <div id="content-char-count" class="char-count" aria-live="polite">
+                ${isEditing ? editingPost.content.length : 0} characters
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 32px;">
+              <button type="button" class="btn btn-secondary" onclick="navigateToList()">
+                Cancel
+              </button>
+              <button type="submit" class="btn btn-primary" id="submit-btn" style="flex: 1;">
+                ${config.save_post_button || defaultConfig.save_post_button}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.getElementById('post-content').addEventListener('input', (e) => {
+        document.getElementById('content-char-count').textContent = `${e.target.value.length} characters`;
+      });
+    }
+
+    // Navigation Functions
+    function navigateToList() {
+      currentView = 'list';
+      selectedPost = null;
+      editingPost = null;
+      renderView();
+    }
+
+    function navigateToCreate() {
+      currentView = 'create';
+      editingPost = null;
+      renderView();
+    }
+
+    function viewPost(backendId) {
+      const post = posts.find(p => p.__backendId === backendId);
+      if (!post) return;
+
+      selectedPost = post;
+      currentView = 'detail';
+      renderView();
+    }
+
+    function editPost(backendId) {
+      const post = posts.find(p => p.__backendId === backendId);
+      if (!post) return;
+
+      editingPost = post;
+      currentView = 'edit';
+      renderView();
+    }
+
+    // Event Handlers
+    function handleAuth(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('auth-name').value.trim();
+      const email = document.getElementById('auth-email').value.trim();
+
+      if (!name || !email) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+      }
+
+      currentUser = { name, email };
+      currentView = 'list';
+      renderView();
+      showNotification(`Welcome, ${name}!`, 'success');
+    }
+
+    function logout() {
+      currentUser = null;
+      currentView = 'auth';
+      selectedPost = null;
+      editingPost = null;
+      userLikes = {};
+      renderView();
+      showNotification('Logged out successfully', 'success');
+    }
+
+    async function handlePostSubmit(event) {
+      event.preventDefault();
+
+      if (isUpdating) return;
+
+      const title = document.getElementById('post-title').value.trim();
+      const content = document.getElementById('post-content').value.trim();
+      const category = document.getElementById('post-category').value.trim() || 'General';
+      const tags = document.getElementById('post-tags').value.trim();
+
+      if (!title || !content) {
+        showNotification('Please fill in all required fields', 'error');
+        return;
+      }
+
+      isUpdating = true;
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="loading-spinner"></span> <span>Saving...</span>';
+
+      const readTime = Math.max(1, Math.ceil(content.split(/\s+/).length / 200));
+
+      if (currentView === 'edit' && editingPost) {
+        editingPost.title = title;
+        editingPost.content = content;
+        editingPost.category = category;
+        editingPost.tags = tags;
+        editingPost.read_time = readTime;
+        editingPost.updated_at = new Date().toISOString();
+
+        const result = await window.dataSdk.update(editingPost);
+
+        if (result.isOk) {
+          showNotification('Post updated successfully!', 'success');
+          navigateToList();
+        } else {
+          showNotification('Error updating post. Please try again.', 'error');
+          submitBtn.disabled = false;
+          const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+          submitBtn.textContent = config.save_post_button || defaultConfig.save_post_button;
+        }
+      } else {
+        if (posts.length >= 999) {
+          showNotification('Maximum limit of 999 posts reached.', 'error');
+          submitBtn.disabled = false;
+          const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+          submitBtn.textContent = config.save_post_button || defaultConfig.save_post_button;
+          isUpdating = false;
+          return;
+        }
+
+        const newPost = {
+          post_id: 'post_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+          title,
+          content,
+          author: currentUser.name,
+          author_email: currentUser.email,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          category,
+          tags,
+          read_time: readTime,
+          likes: 0
+        };
+
+        const result = await window.dataSdk.create(newPost);
+
+        if (result.isOk) {
+          showNotification('Post published successfully!', 'success');
+          navigateToList();
+        } else {
+          showNotification('Error creating post. Please try again.', 'error');
+          submitBtn.disabled = false;
+          const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+          submitBtn.textContent = config.save_post_button || defaultConfig.save_post_button;
+        }
+      }
+
+      isUpdating = false;
+    }
+
+    async function deletePost(backendId) {
+      if (isUpdating) return;
+
+      const post = posts.find(p => p.__backendId === backendId);
+      if (!post) return;
+
+      const deleteBtn = event.target;
+      const originalText = deleteBtn.textContent;
+
+      if (deleteBtn.textContent === '🗑️') {
+        deleteBtn.textContent = '✓';
+        deleteBtn.style.background = '#fed7d7';
+
+        setTimeout(() => {
+          if (deleteBtn.textContent === '✓') {
+            deleteBtn.textContent = originalText;
+            deleteBtn.style.background = '';
+          }
+        }, 3000);
+        return;
+      }
+
+      isUpdating = true;
+      deleteBtn.disabled = true;
+
+      const result = await window.dataSdk.delete(post);
+
+      if (result.isOk) {
+        showNotification('Post deleted successfully', 'success');
+      } else {
+        showNotification('Error deleting post. Please try again.', 'error');
+        deleteBtn.disabled = false;
+      }
+
+      isUpdating = false;
+    }
+
+    async function toggleLike(backendId) {
+      if (isUpdating) return;
+
+      const post = posts.find(p => p.__backendId === backendId);
+      if (!post) return;
+
+      const likeKey = `${currentUser.email}_${backendId}`;
+      const hasLiked = userLikes[likeKey] || false;
+
+      isUpdating = true;
+
+      if (hasLiked) {
+        post.likes = Math.max(0, (post.likes || 0) - 1);
+        userLikes[likeKey] = false;
+      } else {
+        post.likes = (post.likes || 0) + 1;
+        userLikes[likeKey] = true;
+      }
+
+      const result = await window.dataSdk.update(post);
+
+      if (!result.isOk) {
+        // Revert on error
+        if (hasLiked) {
+          post.likes = (post.likes || 0) + 1;
+          userLikes[likeKey] = true;
+        } else {
+          post.likes = Math.max(0, (post.likes || 0) - 1);
+          userLikes[likeKey] = false;
+        }
+        showNotification('Error updating like. Please try again.', 'error');
+      }
+
+      isUpdating = false;
+    }
+
+    function showNotification(message, type) {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.setAttribute('role', 'alert');
+      notification.setAttribute('aria-live', 'assertive');
+      notification.textContent = message;
+      document.body.appendChild(notification);
+
+      setTimeout(() => notification.remove(), 3000);
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a2e542145c32992',t:'MTc2Mzg3NjM5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
